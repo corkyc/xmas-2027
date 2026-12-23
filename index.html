@@ -24,7 +24,7 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 20px;
+      padding: 16px 24px;
       background:
         radial-gradient(circle at 15% 15%, rgba(239, 68, 68, 0.25), transparent 40%),
         radial-gradient(circle at 85% 20%, rgba(34, 197, 94, 0.2), transparent 40%),
@@ -47,15 +47,17 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 820px;
+      max-width: 1180px;
     }
 
     /* Big Present Overlay */
     .gift-screen {
+      max-width: 760px;
+      margin: 0 auto;
       background: linear-gradient(145deg, #b91c1c, #7f1d1d);
       border: 4px solid var(--gold);
       border-radius: 28px;
-      padding: 50px 28px;
+      padding: 44px 28px;
       text-align: center;
       box-shadow: 0 28px 70px rgba(0,0,0,0.55);
       cursor: pointer;
@@ -63,36 +65,39 @@
     }
     .gift-screen:hover { transform: scale(1.015); }
     .gift-emoji {
-      font-size: 90px;
+      font-size: 80px;
       line-height: 1;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       animation: bounce 1.4s ease-in-out infinite;
     }
     .gift-screen h1 {
-      font-size: clamp(28px, 5vw, 44px);
+      font-size: clamp(28px, 4.5vw, 44px);
       margin: 0 0 10px;
       text-shadow: 0 4px 12px rgba(0,0,0,0.35);
     }
     .gift-screen p {
-      font-size: clamp(16px, 2.6vw, 21px);
+      font-size: clamp(16px, 2.4vw, 22px);
       color: #fef3c7;
-      margin: 0 0 24px;
+      margin: 0 0 22px;
     }
     .big-btn {
       display: inline-block;
       cursor: pointer;
       border: 0;
-      border-radius: 18px;
-      padding: 16px 32px;
-      font-size: clamp(18px, 3vw, 22px);
+      border-radius: 16px;
+      padding: 14px 28px;
+      font-size: clamp(17px, 2.2vw, 22px);
       font-weight: 900;
       background: linear-gradient(135deg, #fde047, #f59e0b);
       color: #0f172a;
       box-shadow: 0 10px 28px rgba(245, 158, 11, 0.45);
       transition: transform 0.15s ease;
     }
-    .big-btn:hover { transform: scale(1.04); }
-    .big-btn:active { transform: scale(0.98); }
+    .big-btn:hover, .big-btn:focus {
+      transform: scale(1.05);
+      outline: 4px solid #ffffff;
+      outline-offset: 2px;
+    }
 
     /* Reveal Area */
     .reveal {
@@ -103,86 +108,97 @@
 
     .headline {
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
+    }
+    .headline-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 4px;
     }
     .headline .tag {
       display: inline-block;
       background: rgba(251, 191, 36, 0.2);
       border: 2px solid var(--gold);
       color: #fde68a;
-      padding: 6px 16px;
+      padding: 4px 14px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
-    .headline h1 {
-      font-size: clamp(30px, 5.5vw, 48px);
-      margin: 12px 0 6px;
-      line-height: 1.08;
-    }
-    .headline p {
-      margin: 0;
-      font-size: 18px;
-      color: var(--muted);
-    }
     .when-pill {
       display: inline-block;
-      margin-top: 12px;
       background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #052e16;
-      font-size: 18px;
+      font-size: 14px;
       font-weight: 900;
-      padding: 8px 20px;
+      padding: 5px 14px;
       border-radius: 999px;
-      box-shadow: 0 8px 22px rgba(34, 197, 94, 0.35);
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.35);
+    }
+    .headline h1 {
+      font-size: clamp(26px, 3.8vw, 42px);
+      margin: 4px 0 0;
+      line-height: 1.05;
     }
 
-    /* Park Cards Grid */
+    /* Park Cards Grid — Side-by-side on TV / Widescreen! */
     .cards {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      margin-top: 22px;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .cards { grid-template-columns: 1fr; }
     }
 
     .park-card {
       background: var(--card);
       border: 3px solid rgba(56, 189, 248, 0.55);
-      border-radius: 24px;
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 22px 55px rgba(0,0,0,0.45);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
     }
     .park-card.universal {
       display: none;
       border-color: var(--gold);
       animation: popIn 0.55s ease-out both;
     }
-    .park-card.universal.show { display: block; }
+    .park-card.universal.show { display: flex; }
 
     .park-img {
       width: 100%;
-      aspect-ratio: 16 / 9;
+      height: clamp(160px, 34vh, 280px);
       object-fit: cover;
       display: block;
       background: #0b1222;
     }
 
     .park-body {
-      padding: 20px 22px 24px;
+      padding: 14px 18px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     .stop-label {
       display: inline-block;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      padding: 5px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.2);
       color: #7dd3fc;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .universal .stop-label {
       background: rgba(251, 191, 36, 0.22);
@@ -191,64 +207,73 @@
 
     .park-body h2 {
       margin: 0 0 6px;
-      font-size: clamp(24px, 4vw, 32px);
+      font-size: clamp(22px, 2.6vw, 28px);
     }
     .park-body p {
-      margin: 0 0 14px;
-      font-size: 17px;
+      margin: 0 0 10px;
+      font-size: clamp(14px, 1.5vw, 16px);
       color: #e2e8f0;
-      line-height: 1.45;
+      line-height: 1.38;
     }
 
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
     .chip {
       background: rgba(255,255,255,0.1);
       border: 1px solid rgba(255,255,255,0.2);
-      padding: 8px 13px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 700;
     }
 
-    /* Super Noticeable 2nd Surprise Box */
+    /* Super Noticeable 2nd Surprise Box (Sits right next to Disneyland!) */
     .unlock-bar {
-      margin: 28px 0 10px;
-      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
       text-align: center;
-      border-radius: 24px;
+      border-radius: 20px;
       background: linear-gradient(135deg, #b91c1c, #ea580c);
       border: 4px dashed #fde047;
       box-shadow: 0 0 36px rgba(251, 191, 36, 0.55);
       animation: glowPulse 1.6s ease-in-out infinite;
     }
+    .unlock-bar .alert-emoji {
+      font-size: 56px;
+      margin-bottom: 10px;
+      animation: bounce 1.2s ease-in-out infinite;
+    }
     .unlock-bar .alert-text {
-      font-size: clamp(19px, 3.2vw, 24px);
+      font-size: clamp(20px, 2.4vw, 26px);
       font-weight: 900;
-      margin: 0 0 14px;
+      margin: 0 0 16px;
       color: #fef08a;
       text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      line-height: 1.25;
     }
     .unlock-bar .big-btn {
-      font-size: clamp(20px, 3.5vw, 26px);
-      padding: 18px 36px;
+      font-size: clamp(18px, 2vw, 22px);
+      padding: 16px 26px;
       animation: wiggle 2s ease-in-out infinite;
     }
 
     @keyframes bounce {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
+      50% { transform: translateY(-8px); }
     }
     @keyframes popIn {
-      from { opacity: 0; transform: scale(0.95) translateY(14px); }
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
     @keyframes glowPulse {
-      0%, 100% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.45); transform: scale(1); }
-      50% { box-shadow: 0 0 44px rgba(251, 191, 36, 0.85); transform: scale(1.015); }
+      0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.45); transform: scale(1); }
+      50% { box-shadow: 0 0 40px rgba(251, 191, 36, 0.85); transform: scale(1.012); }
     }
     @keyframes wiggle {
       0%, 80%, 100% { transform: rotate(0deg); }
@@ -270,13 +295,14 @@
       <button class="big-btn" id="openGiftBtn" type="button">🎉 TAP TO OPEN!</button>
     </section>
 
-    <!-- Step 2: Big Picture Reveal -->
+    <!-- Step 2: Big Picture Reveal (TV Widescreen Side-by-Side) -->
     <section class="reveal" id="revealScreen">
       <div class="headline">
-        <div class="tag">🎄 Christmas 2026 Surprise</div>
+        <div class="headline-row">
+          <span class="tag">🎄 Christmas 2026 Surprise</span>
+          <span class="when-pill">📅 March 2027 — Spring Break!</span>
+        </div>
         <h1>WE'RE GOING TO CALIFORNIA! ✈️</h1>
-        <p>Pack your bags, boys — no school this week!</p>
-        <div class="when-pill">📅 March 2027 — Spring Break!</div>
       </div>
 
       <div class="cards">
@@ -284,11 +310,13 @@
         <article class="park-card">
           <img class="park-img" src="disneyland.jpg" alt="Disneyland Castle with fireworks and balloons" />
           <div class="park-body">
-            <div class="stop-label">⭐ Stop #1 &bull; Spring Break (March 2027)</div>
-            <h2>🏰 Disneyland!</h2>
-            <p>Both <strong>Disneyland Park</strong> AND <strong>Disney California Adventure</strong> over Spring Break — rides, shows, snacks, and fireworks!</p>
+            <div>
+              <div class="stop-label">⭐ Stop #1 &bull; Spring Break</div>
+              <h2>🏰 Disneyland!</h2>
+              <p>Both <strong>Disneyland Park</strong> AND <strong>Disney California Adventure</strong> — rides, shows, snacks, and fireworks!</p>
+            </div>
             <div class="chips">
-              <span class="chip">🚀 Star Wars: Galaxy's Edge</span>
+              <span class="chip">🚀 Star Wars</span>
               <span class="chip">⚡ Avengers Campus</span>
               <span class="chip">🏎️ Cars Land</span>
               <span class="chip">🎢 Space Mountain</span>
@@ -296,13 +324,22 @@
           </div>
         </article>
 
-        <!-- Stop 2: Universal Studios Hollywood (Hidden until tapped!) -->
+        <!-- Placeholder Card for the 2nd Surprise (Sits right next to Disneyland!) -->
+        <div class="unlock-bar" id="unlockBar">
+          <div class="alert-emoji">🚨</div>
+          <p class="alert-text">STOP! DON'T CLOSE THIS YET!<br />THERE'S A 2ND SURPRISE!</p>
+          <button class="big-btn" id="bonusBtn" type="button">👉 TAP TO REVEAL IT!</button>
+        </div>
+
+        <!-- Stop 2: Universal Studios Hollywood (Replaces the button card when tapped!) -->
         <article class="park-card universal" id="universalCard">
           <img class="park-img" src="universal.jpg" alt="Universal Studios Hollywood entrance globe and roller coaster" />
           <div class="park-body">
-            <div class="stop-label">🔥 Bonus Surprise &bull; Spring Break (March 2027)</div>
-            <h2>🎬 Universal Studios Hollywood!</h2>
-            <p>We're ALSO going to Universal Studios Hollywood in <strong>March 2027 over Spring Break</strong> for even more rides and movie magic!</p>
+            <div>
+              <div class="stop-label">🔥 Bonus Surprise &bull; Spring Break</div>
+              <h2>🎬 Universal Studios Hollywood!</h2>
+              <p>We're ALSO going to Universal Studios Hollywood in <strong>March 2027 over Spring Break</strong> for even more rides and movie magic!</p>
+            </div>
             <div class="chips">
               <span class="chip">🍄 Super Nintendo World</span>
               <span class="chip">🦖 Jurassic World</span>
@@ -311,11 +348,6 @@
             </div>
           </div>
         </article>
-      </div>
-
-      <div class="unlock-bar" id="unlockBar">
-        <p class="alert-text">🚨 STOP! DON'T CLOSE THIS YET! THERE'S A 2ND SURPRISE! 🚨</p>
-        <button class="big-btn" id="bonusBtn" type="button">👇 TAP HERE TO REVEAL IT! 👇</button>
       </div>
     </section>
   </main>
@@ -409,10 +441,9 @@
     const unlockBar = document.getElementById('unlockBar');
 
     bonusBtn.addEventListener('click', () => {
-      universalCard.classList.add('show');
       unlockBar.style.display = 'none';
+      universalCard.classList.add('show');
       boom(150);
-      universalCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   </script>
 </body>
