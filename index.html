@@ -43,6 +43,27 @@
       z-index: 0;
     }
 
+    /* Top-right Sound Toggle */
+    .sound-btn {
+      position: fixed;
+      top: 14px;
+      right: 18px;
+      z-index: 10;
+      cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.28);
+      background: rgba(11, 22, 48, 0.8);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+    .sound-btn:hover, .sound-btn:focus {
+      border-color: var(--gold);
+      outline: none;
+    }
+
     .wrap {
       position: relative;
       z-index: 1;
@@ -230,7 +251,7 @@
       font-weight: 700;
     }
 
-    /* Super Noticeable 2nd Surprise Box (Sits right next to Disneyland!) */
+    /* Super Noticeable 2nd Surprise Box */
     .unlock-bar {
       display: flex;
       flex-direction: column;
@@ -285,6 +306,7 @@
 </head>
 <body>
   <canvas id="fxCanvas"></canvas>
+  <button class="sound-btn" id="soundToggle" type="button">🔊 Music On</button>
 
   <main class="wrap">
     <!-- Step 1: Giant Gift Box -->
@@ -324,14 +346,14 @@
           </div>
         </article>
 
-        <!-- Placeholder Card for the 2nd Surprise (Sits right next to Disneyland!) -->
+        <!-- Placeholder Card for the 2nd Surprise -->
         <div class="unlock-bar" id="unlockBar">
           <div class="alert-emoji">🚨</div>
           <p class="alert-text">STOP! DON'T CLOSE THIS YET!<br />THERE'S A 2ND SURPRISE!</p>
           <button class="big-btn" id="bonusBtn" type="button">👉 TAP TO REVEAL IT!</button>
         </div>
 
-        <!-- Stop 2: Universal Studios Hollywood (Replaces the button card when tapped!) -->
+        <!-- Stop 2: Universal Studios Hollywood -->
         <article class="park-card universal" id="universalCard">
           <img class="park-img" src="universal.jpg" alt="Universal Studios Hollywood entrance globe and roller coaster" />
           <div class="park-body">
@@ -353,6 +375,119 @@
   </main>
 
   <script>
+    // ======== WEB AUDIO: HOLIDAY MUSIC + SOUND EFFECTS ========
+    let audioCtx = null;
+    let musicTimer = null;
+    let soundEnabled = true;
+    let musicStarted = false;
+    let stepIdx = 0;
+
+    // Classic upbeat Jingle Bells / holiday music-box notes (Hz, beats)
+    const melody = [
+      [659.25, 0.5], [659.25, 0.5], [659.25, 1.0],
+      [659.25, 0.5], [659.25, 0.5], [659.25, 1.0],
+      [659.25, 0.5], [783.99, 0.5], [523.25, 0.75], [587.33, 0.25], [659.25, 2.0],
+      [698.46, 0.5], [698.46, 0.5], [698.46, 0.75], [698.46, 0.25],
+      [698.46, 0.5], [659.25, 0.5], [659.25, 0.5], [659.25, 0.25], [659.25, 0.25],
+      [659.25, 0.5], [587.33, 0.5], [587.33, 0.5], [659.25, 0.5], [587.33, 1.0], [783.99, 1.0]
+    ];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, start, dur, type = 'triangle', vol = 0.08) {
+      if (!soundEnabled) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    }
+
+    function startMusic() {
+      if (!soundEnabled || musicStarted) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      musicStarted = true;
+
+      function nextNote() {
+        if (!soundEnabled || !musicStarted) return;
+        const [freq, beats] = melody[stepIdx % melody.length];
+        const dur = beats * 0.42;
+        playTone(freq, ctx.currentTime, dur * 0.9, 'sine', 0.045);
+        playTone(freq / 2, ctx.currentTime, dur * 0.9, 'triangle', 0.02);
+        stepIdx++;
+        musicTimer = setTimeout(nextNote, dur * 1000);
+      }
+      nextNote();
+    }
+
+    function stopMusic() {
+      musicStarted = false;
+      if (musicTimer) clearTimeout(musicTimer);
+      musicTimer = null;
+    }
+
+    // Sound Effect 1: Magical Unwrap Fanfare (Disneyland)
+    function playUnwrapSfx() {
+      const ctx = ensureAudio();
+      if (!ctx || !soundEnabled) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      notes.forEach((n, i) => {
+        playTone(n, now + i * 0.09, 0.35, 'triangle', 0.12);
+      });
+      // Sparkling chime top
+      playTone(1567.98, now + 0.45, 0.7, 'sine', 0.09);
+    }
+
+    // Sound Effect 2: Epic Sequel Reveal Chord (Universal Studios Hollywood)
+    function playBonusSfx() {
+      const ctx = ensureAudio();
+      if (!ctx || !soundEnabled) return;
+      const now = ctx.currentTime;
+      // Big rising triad hit
+      [261.63, 392.00, 523.25].forEach(n => playTone(n, now, 0.45, 'sawtooth', 0.06));
+      [329.63, 493.88, 659.25].forEach(n => playTone(n, now + 0.18, 0.5, 'sawtooth', 0.06));
+      [523.25, 659.25, 783.99, 1046.50].forEach(n => playTone(n, now + 0.36, 0.95, 'triangle', 0.1));
+    }
+
+    // Sound toggle button
+    const soundToggle = document.getElementById('soundToggle');
+    soundToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? '🔊 Music On' : '🔇 Sound Off';
+      if (soundEnabled) {
+        startMusic();
+      } else {
+        stopMusic();
+      }
+    });
+
+    // Try starting music on load (browsers allow this only if autoplay is enabled)
+    window.addEventListener('load', () => {
+      startMusic();
+    });
+
+    // ======== SNOW & CONFETTI CANVAS ========
     const canvas = document.getElementById('fxCanvas');
     const ctx = canvas.getContext('2d');
     let W, H;
@@ -424,23 +559,31 @@
     }
     loop();
 
+    // ======== BUTTON INTERACTIONS ========
     const giftScreen = document.getElementById('giftScreen');
     const revealScreen = document.getElementById('revealScreen');
     const openGiftBtn = document.getElementById('openGiftBtn');
 
     function openGift() {
+      startMusic();
+      playUnwrapSfx();
       giftScreen.style.display = 'none';
       revealScreen.classList.add('show');
       boom(150);
     }
     giftScreen.addEventListener('click', openGift);
-    openGiftBtn.addEventListener('click', openGift);
+    openGiftBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openGift();
+    });
 
     const bonusBtn = document.getElementById('bonusBtn');
     const universalCard = document.getElementById('universalCard');
     const unlockBar = document.getElementById('unlockBar');
 
     bonusBtn.addEventListener('click', () => {
+      startMusic();
+      playBonusSfx();
       unlockBar.style.display = 'none';
       universalCard.classList.add('show');
       boom(150);
